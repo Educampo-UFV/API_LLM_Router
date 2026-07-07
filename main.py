@@ -6,7 +6,7 @@ import asyncio
 from contextlib import asynccontextmanager
 import httpx
 
-from core.config import __version__, ALLOWED_DOMAINS, ALL_MODELS
+from core.config import __version__, ALLOWED_DOMAINS, ALL_MODELS, ENABLE_DASHBOARD
 from core.state import model_active_requests
 from infrastructure.dashboard import live_dashboard
 from api.routes import router
@@ -17,9 +17,12 @@ async def lifespan(app: FastAPI):
     for m in ALL_MODELS:
         model_active_requests[m] = 0
     app.state.http_client = httpx.AsyncClient()
-    task = asyncio.create_task(live_dashboard())
+    task = None
+    if ENABLE_DASHBOARD:
+        task = asyncio.create_task(live_dashboard())
     yield
-    task.cancel()
+    if task:
+        task.cancel()
     await app.state.http_client.aclose()
 
 app = FastAPI(title="LLM Router - Educampo", version=__version__, lifespan=lifespan)

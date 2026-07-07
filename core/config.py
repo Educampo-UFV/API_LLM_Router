@@ -31,3 +31,4 @@ ALLOWED_DOMAINS = [d.strip() for d in ALLOWED_DOMAINS_ENV.split(",") if d.strip(
 
 APP_NAME = clean_env_str(os.getenv("APP_NAME", "API_LLM_Router"))
 APP_URL = clean_env_str(os.getenv("APP_URL", "none"))
+ENABLE_DASHBOARD = clean_env_str(os.getenv("ENABLE_DASHBOARD", "true")).lower() == "true"
